@@ -226,3 +226,11 @@ Team prompts: Damien → `prompts/team/damien.md` (his original prompts, verbati
 **Result:** tests ✔ (353/353) · lint ✔ · build ✔
 **Human check:** Reviewed the live site and listed the six fixes (2026-12-08 10:30:42).
 **Lesson:** A hand-computed expected value can be wrong too: when a test disagrees with the engine, recompute both sides before changing either (the one-year p10 is −14.0%, not −13.6%).
+
+### C-028 · 2026-12-08 · Joachim · Claude Code · Final submission
+**Prompt:** see prompts/PROMPT_LOG_AUTO.md, entries 2026-12-08 10:55:59 and 10:56:42 +02:00 (move design-phase-log-additions.md into prompts/; the first try found no file in Downloads) and 10:58:00 +02:00 (final submission steps 1–6).
+**What the AI did:** Moved the additions file in, then merged D-024 to D-027 into prompts/design-phase-log.md before "Build phase (Claude Code)" and removed the additions file. Verified lowercase team/damien (Original_prompts_DV.docx tracked, 10 factsheet PDFs ignored) and checked 95 links, images and backticked paths in README, docs/ and prompts/ case-exactly (all real links resolve; short names resolve in the folder their sentence names). All 27 human-check lines were already filled. Set the description date to 8 Dec 2026 and regenerated the PDF. Committed, pushed, waited for the Vercel deploy, built the ZIP and checked its links and contents.
+**Files changed:** prompts/design-phase-log.md, prompts/design-phase-log-additions.md (removed), prompts/PROMPT_LOG.md, prompts/PROMPT_LOG_AUTO.md, docs/Application-Description.{md,pdf}, docs/CHANGELOG.md
+**Result:** tests ✔ (353/353) · lint ✔ · build ✔
+**Human check:** Downloaded the design-phase additions and specified the final submission steps (2026-12-08 10:58:00).
+**Lesson:** A command that refers to a file still downloading fails silently from the user's side; check the source exists before moving and say what was found.

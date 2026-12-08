@@ -342,6 +342,43 @@ Required for submission ("All prompts used during the development process"). Eve
 **Human intervention:** Joachim reviewed the changes and approved them.
 **Lesson:** A before/after text snapshot of every page is a cheap, strong check that a data swap changed only what it should.
 
+### D-024 · 2026-11-28 · Joachim · Claude (Cowork) · What's left before fine-tuning
+**Prompt:**
+> […Claude Code's report on points 1–7 pasted: README updated, team contributions section added, 18 human-check lines filled from the auto log, Damien's 35 original prompts included verbatim, a 12-page PDF exported, Lighthouse 100 on all 12 audits…]
+>
+> Is there anything i'm missing now, or is it now down to fine-tuning the design and UX?
+
+**What the AI did:** Reviewed the report and listed what was still open: the folder-name case (Team/Damien vs team/damien) breaking links on GitHub and Linux, the untracked Damien .docx, the empty C-020 human check, the description date, and the repo copy of the design-phase log (append new entries only, so Claude Code's redactions aren't undone). Explained the order for any fine-tuning (design changes first, then screenshots, PDF, final commit and ZIP) and gave one re-finalise prompt.
+**Human intervention:** none.
+**Lesson:** macOS paths are case-insensitive but GitHub's aren't. Check folder-name case before publishing.
+
+### D-025 · 2026-11-28 · Joachim · Claude (Cowork) · Knowledge check only for people who want to borrow
+**Prompt:**
+> [screenshot of question 16: knowledge check and borrowing opt-in]
+> And why is there an entire questionnaire about loans, even for people who don't want to take loans? i'm not sure this part of it all makes sense?
+
+**What the AI did:** Agreed. The knowledge check only matters for users who would borrow, and asking everyone adds friction for no effect. Proposed reordering it: first ask whether the user would consider borrowing (yes / no / tell me more); show the 3-question check only on "yes"; skip the whole question when the user's target couldn't exceed 1.0× anyway; make the question counter dynamic. This matches how suitability rules work: knowledge of a complex product is assessed when the client wants that product. Also flagged a bug in the screenshot: "Knowledge check passed" is shown while none of the three answers is selected. Gave a Claude Code prompt that also updates BUILD_SPEC; the engine and section 9 values are unchanged.
+**Human intervention:** Joachim questioned the UX logic.
+**Lesson:** Ask the gating question first and only drill down for the people it applies to.
+
+### D-026 · 2026-11-28 · Joachim · Claude (Cowork) · Plan page: growth first, honest about risk
+**Prompt:**
+> [screenshot of Mads's Plan page]
+> also, as an investor, seeing large red losses as one of the first things when looking at an investment plan isn't exactly enticing, so i want there to be a tab that changes between potential win vs. loss within a certain horizon instead. This entire page also needs to have a more clear silver lining in terms of gains progression, it should have a beginner-investor in mind when visually showing the progression of their portfolio if invested wrong vs right etc. make a plan for this and send it over and i will relay it to code.
+
+**What the AI did:** Wrote a redesign plan (docs/plan-page-redesign.md, BUILD_SPEC section 19). The page now leads with a seeded Monte Carlo projection: a fan chart with the 1-in-10 bad / likely / 1-in-10 good outcomes over a selectable horizon, comparing the target plan with the user's current mix (or all-cash). An adaptive callout states the cost of staying too cautious, or the bad-case risk of being too risky. A "Growth over time | A good year vs a bad year" tab replaces the standalone red crash test, and losses use amber instead of red. Below that: a simplified Today vs Plan allocation bar, a numbered "how to get there" checklist, and borrowing and satellites in a collapsed "Advanced" section. Kept an honesty rule: the range is always shown next to the likely value, in today's money, not a guarantee. Specified the new engine functions, tests and acceptance criteria; section 9 values are unchanged.
+**Outputs:** project doc 11; plan-page-redesign.md download.
+**Human intervention:** Joachim set the direction (growth framing, win/loss tab, beginner view).
+**Lesson:** Frame growth first, but keep the downside visible. An honest range is both more persuasive and more defensible than an optimistic single line.
+
+### D-027 · 2026-12-08 · Joachim · Claude (Cowork) · Live-site review
+**Prompt:**
+> please go through https://building-your-wealth.vercel.app/#/ and test it out, let me know if you deem it finished.
+
+**What the AI did:** Tested the live site in the built-in browser (the cloud sandbox couldn't reach vercel.app): Landing, Results, Portfolio (incl. concentration), Plan (all horizons, good/bad-year tab), persona switching (Sofie, Jonas), onboarding start, the console and the 375px layout. Checked the shown numbers against the engine reference (e.g. Sofie's future savings kr 1,640,618 = €219,484 × 7.4749). Verdict: functionally complete; a short list of polish fixes before submission (placeholder "Ticker to verify" text, a slider value outside its range, truncated tile at ~800px, preliminary estimate before any answer, unbalanced good/bad year comparison, squashed fan chart). Gave one fix prompt.
+**Human intervention:** none.
+**Lesson:** Final review in a real browser catches text and layout issues that unit tests and headless checks don't.
+
 ---
 
 ## Build phase (Claude Code)

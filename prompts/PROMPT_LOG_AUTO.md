@@ -256,3 +256,24 @@ Prompts typed before the hook existed, recovered from this project's Claude Code
 > </pasted_content id="e732">
 >
 
+### 2026-12-08 10:55:59 +02:00 · session 62aeb5a5
+> mv ~/Downloads/design-phase-log-additions.md ~/Hcc/human-capital-copilot/prompts/
+
+### 2026-12-08 10:56:42 +02:00 · session 62aeb5a5
+> try again please
+
+### 2026-12-08 10:58:00 +02:00 · session 62aeb5a5
+> yes please. Also, ❯ 
+>
+> <pasted_content id="e732">
+> Final submission:
+> 1. Append the entries from prompts/design-phase-log-additions.md to prompts/design-phase-log.md after D-023 (before the "Build phase (Claude Code)" section), keep the existing edits and notes, then delete the additions file.
+> 2. Make sure the folder is lowercase team/damien and every link in docs/, prompts/ and README resolves with the exact capitals; make sure team/damien/Original_prompts_DV.docx is committed (factsheet PDFs stay ignored).
+> 3. Fill every empty "Human check" line in prompts/PROMPT_LOG.md from my prompts in PROMPT_LOG_AUTO.md, as before.
+> 4. Set the date under the description's title to today and regenerate docs/Application-Description.pdf.
+> 5. Run tests, lint and build. Commit everything (including PROMPT_LOG_AUTO.md) as "chore: final submission", push, and wait for the Vercel deploy.
+> 6. Run npm run zip. Unzip it into a temporary folder, check that every link in README and the PDF resolves inside it, and list the top-level contents (no node_modules, dist, .git or .env). Tell me the ZIP's file name and where it is.
+> Make no other changes.
+> </pasted_content id="e732">
+>
+

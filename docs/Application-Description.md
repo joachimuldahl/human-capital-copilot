@@ -1,6 +1,6 @@
 # Human Capital Copilot: application description
 
-*14 Dec 2026 · Team: Jens, Damien, Joachim · Live demo: https://building-your-wealth.vercel.app/*
+*8 Dec 2026 · Team: Jens, Damien, Joachim · Live demo: https://building-your-wealth.vercel.app/*
 
 ## 1. Problem
 

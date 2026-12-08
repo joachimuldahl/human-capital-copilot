@@ -124,3 +124,7 @@
 - Results what-if: the loss slider runs to max(0.75 × invested, the stored value, 500). Onboarding side panel shows "—" and "Answer a few questions to see your estimate" until Q3–Q5 are answered.
 - Plan: good, typical and 1-in-10 bad year (same return model) in one row and "Rare crash, like 2008" with the limit check in its own row; growth chart shades the middle half strongly and 8 in 10 lightly, scales to the plan's p75 with round ticks and a "↑" note when the 1-in-10 good case runs off the top.
 - All 11 screenshots retaken; description PDF regenerated; Lighthouse accessibility 100 on the changed pages.
+
+## 2026-12-08 · Final submission
+- Design-phase log entries D-024 to D-027 merged into prompts/design-phase-log.md (additions file removed). Description dated 8 Dec 2026; PDF regenerated (13 pages).
+- Checked: lowercase team/damien with Damien's original-prompts .docx committed and factsheet PDFs ignored; every link and path in README, docs/ and prompts/ resolves with exact capitals; all 27 human-check lines filled.

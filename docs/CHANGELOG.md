@@ -128,3 +128,6 @@
 ## 2026-12-08 · Final submission
 - Design-phase log entries D-024 to D-027 merged into prompts/design-phase-log.md (additions file removed). Description dated 8 Dec 2026; PDF regenerated (13 pages).
 - Checked: lowercase team/damien with Damien's original-prompts .docx committed and factsheet PDFs ignored; every link and path in README, docs/ and prompts/ resolves with exact capitals; all 27 human-check lines filled.
+
+## 2026-12-08 · Team names
+- Description gets a title block (Building Your Wealth · Stellenbosch Business School; team with full names); full names in its Team contributions section and the README team section. PDF regenerated (13 pages).

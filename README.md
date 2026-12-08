@@ -51,8 +51,8 @@ Stack: Vite + React + TypeScript (strict), Tailwind CSS, React Router (HashRoute
 The product idea was developed and registered by the whole team.
 
 - **Joachim Uldahl**: product specification and risk model; the full build with Claude Code, deployment and prompt logging; integration of the team's inputs; description, README and submission package.
-- **Damien**: pitch deck and script; co-presented the pitch; verified ETF demo data from 10 factsheets, three example users, and the first draft of the description.
-- **Jens**: co-presented the initial pitch.
+- **Damien Vallaeys**: pitch deck and script; co-presented the pitch; verified ETF demo data from 10 factsheets, three example users, and the first draft of the description.
+- **Jens Ostrowicki**: co-presented the initial pitch.
 
 ## Research basis
 

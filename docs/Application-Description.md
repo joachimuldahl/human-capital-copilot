@@ -1,6 +1,10 @@
 # Human Capital Copilot: application description
 
-*8 Dec 2026 · Team: Jens, Damien, Joachim · Live demo: https://building-your-wealth.vercel.app/*
+**Building Your Wealth · Stellenbosch Business School**
+
+Team: Joachim Uldahl, Damien Vallaeys, Jens Ostrowicki
+
+*8 Dec 2026 · Live demo: https://building-your-wealth.vercel.app/*
 
 ## 1. Problem
 
@@ -128,8 +132,8 @@ The app was built with **Claude Code** (Anthropic's coding agent) working from a
 The product idea was developed and registered by the whole team.
 
 - **Joachim Uldahl**: product specification and the human-capital risk model (methodology, formulas, assumptions and validation of the reference values); the full build of the application with Claude Code, including design iterations, tests, deployment on Vercel and the automated prompt logging; integration of the team's inputs; this document, the README and the submission package.
-- **Damien**: pitch deck and presentation script; co-presented the initial pitch; verified ETF demo data extracted from 10 official factsheets (now used for five of the app's products), three example users, and the first draft of the application description, including the evidence on robo-advisors and the research that challenges the approach.
-- **Jens**: co-presented the initial pitch.
+- **Damien Vallaeys**: pitch deck and presentation script; co-presented the initial pitch; verified ETF demo data extracted from 10 official factsheets (now used for five of the app's products), three example users, and the first draft of the application description, including the evidence on robo-advisors and the research that challenges the approach.
+- **Jens Ostrowicki**: co-presented the initial pitch.
 
 ## 8. Limitations
 

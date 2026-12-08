@@ -812,3 +812,12 @@ The footer line stays: "Educational example, not advice. This app never places o
 - No red on the page unless a loss exceeds the user's limit.
 - All projection tests pass; section 9 values are unchanged; lint and build pass; works at 375px and 1280px.
 - BUILD_SPEC gets this file as section 19 (v1.7).
+
+### 19.6 Polish after the live-site review (v1.7, 8 Dec 2026)
+
+1. No "Ticker to verify" anywhere: unverified products show only the name plus the "illustrative" label; the cash account has no ticker line.
+2. Results what-if: the max-loss slider runs from 0 to max(0.75 × invested, the stored value, 500), so the stored value is never outside the range (`maxLossRange(F, current)`).
+3. Landing example card: the tiles wrap to a second row when the card is narrow, and the numbers scale with the tile, so nothing is cut off at any width or currency.
+4. Onboarding side panel: until Q3–Q5 are answered (`estimateReady`) it shows "—" and "Answer a few questions to see your estimate" instead of a number from defaults.
+5. Good/bad-year tab: Good year (p90) · Typical year (p50) · 1 in 10 bad year (p10, same return model, `oneYearRange().bad`) in one row; "Rare crash, like 2008" (`oneYearRange().crash`, the stress test) with the limit check in its own row.
+6. Growth chart: p25–p75 shaded strongly and p10–p90 lightly; the y-axis stops at 1.08 × the highest of the plan's p75, the comparison's likely value and the money paid in (`chartScale`), with round ticks (`niceTicks`); when the plan's p90 runs off the top, a small "↑" note gives its value.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_ANSWERS, resolveProfile } from './defaults'
+import { DEFAULT_ANSWERS, estimateReady, resolveProfile } from './defaults'
 import { targetEEE } from './target'
 
 describe('resolveProfile', () => {
@@ -20,5 +20,15 @@ describe('resolveProfile', () => {
     expect(p.income10y).toBe(45000)
     expect(p.maxLossMoney).toBe(0)
     expect(p.age).toBe(30)
+  })
+})
+
+describe('estimateReady (side panel waits for Q3–Q5)', () => {
+  it('needs invested today, share invested and income now', () => {
+    expect(estimateReady({})).toBe(false)
+    expect(estimateReady({ age: 30, retireAge: 65 })).toBe(false)
+    expect(estimateReady({ investableAssets: 0, savingsRate: 0 })).toBe(false)
+    expect(estimateReady({ investableAssets: 0, savingsRate: 0, incomeNow: 0 })).toBe(true)
+    expect(estimateReady({ investableAssets: 5000, savingsRate: 0.1, incomeNow: 30000, age: 25 })).toBe(true)
   })
 })

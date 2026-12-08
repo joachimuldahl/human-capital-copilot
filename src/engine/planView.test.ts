@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { solveAllocation } from './allocation'
 import { planChanges, planSleeves } from './plan'
-import { horizonYears, howToSteps, ownBarSegments, oddsSentence, planSummarySentence, projectionCallout, projectionCaption } from './planView'
+import { chartScale, clippedNote, niceTicks, horizonYears, howToSteps, ownBarSegments, oddsSentence, planSummarySentence, projectionCallout, projectionCaption } from './planView'
 import { assetClassValues, exposures, netWorth } from './portfolio'
 import { CASH_WEIGHTS, projectWealth } from './projection'
 import { monthlySavings } from './plan'
@@ -72,7 +72,8 @@ describe('odds and captions', () => {
   it('odds sentence quotes both chances', () => {
     const v = view('mads')
     expect(oddsSentence(v.plan, v.compare, 10, 'current')).toMatch(/^Chance of ending below what you put in: \d+% after 10 years \(plan\) vs \d+% \(current mix\)\.$/)
-    expect(projectionCaption(v.plan, 10)).toContain('8 in 10 simulated paths end between')
+    const cap = projectionCaption(v.plan, 10)
+    expect(cap).toMatch(/Half of the simulated paths end between €[\d,]+ and €[\d,]+ \(dark band\), and 8 in 10 between €[\d,]+ and €[\d,]+ \(light band\)/)
   })
 })
 
@@ -104,5 +105,43 @@ describe('ownBarSegments', () => {
   it('Lea plan: stocks and bonds sum to 100%', () => {
     const s = ownBarSegments(view('lea').rows)
     expect(s.plan.reduce((a, x) => a + x.share, 0)).toBeCloseTo(1, 6)
+  })
+})
+
+describe('chartScale (y-axis to the plan p75, p90 may clip)', () => {
+  it('Mads 10y: top = 1.08 × the highest of plan p75, current p50 and paid-in; the plan p90 clips', () => {
+    const v = view('mads')
+    const { top, clipped } = chartScale(v.plan, v.compare)
+    const need = Math.max(...v.plan.points.map((p, i) => Math.max(p.p75, p.paidIn, v.compare.points[i].p50)))
+    expect(top).toBeCloseTo(need * 1.08, 6)
+    expect(top).toBeLessThan(v.plan.points[10].p90)
+    expect(clipped).toBe(v.plan.points[10].p90)
+    expect(clippedNote(clipped!)).toMatch(/^↑ The 1 in 10 good case runs above the chart, to €[\d,]+\.$/)
+  })
+  it('the comparison likely line is never cut off (Jonas: current mix)', () => {
+    const v = view('jonas')
+    const { top } = chartScale(v.plan, v.compare)
+    for (const c of v.compare.points) expect(c.p50).toBeLessThanOrEqual(top)
+    for (const p of v.plan.points) expect(p.p75).toBeLessThanOrEqual(top)
+  })
+  it('showing the comparison range also fits its p75', () => {
+    const v = view('jonas')
+    const { top } = chartScale(v.plan, v.compare, true)
+    for (const c of v.compare.points) expect(c.p75).toBeLessThanOrEqual(top)
+  })
+  it('no volatility: nothing clips', () => {
+    const plan = projectWealth({ startValue: 1000, monthlySaving: 10, weights: CASH_WEIGHTS, years: 5 })
+    expect(chartScale(plan, plan).clipped).toBeNull()
+  })
+})
+
+describe('niceTicks', () => {
+  it('round steps from 0 that stay within the top', () => {
+    expect(niceTicks(197_700)).toEqual([0, 50_000, 100_000, 150_000])
+    expect(niceTicks(1000)).toEqual([0, 250, 500, 750, 1000])
+    expect(niceTicks(83_000)).toEqual([0, 25_000, 50_000, 75_000])
+    expect(niceTicks(1_480_000)).toEqual([0, 500_000, 1_000_000])
+    expect(niceTicks(0)).toEqual([0])
+    for (const top of [123, 9_876, 54_321, 2_345_678]) for (const t of niceTicks(top)) expect(t).toBeLessThanOrEqual(top)
   })
 })

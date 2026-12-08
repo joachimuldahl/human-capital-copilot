@@ -61,6 +61,17 @@ describe('what-if max loss range and crash cost (4)', () => {
     expect(maxLossRange(0)).toEqual({ min: 0, max: 500 })
     expect(maxLossRange(25000 * 7.4749).max).toBeCloseTo(0.75 * 25000 * 7.4749, 6)
   })
+  it('maxLossRange: the upper end includes the stored value, so it is never outside the range', () => {
+    expect(maxLossRange(7, 6500)).toEqual({ min: 0, max: 6500 })
+    expect(maxLossRange(10000, 8000)).toEqual({ min: 0, max: 8000 })
+    expect(maxLossRange(10000, 2000)).toEqual({ min: 0, max: 7500 })
+    expect(maxLossRange(0, 100)).toEqual({ min: 0, max: 500 })
+    for (const [F, v] of [[7, 6500], [10000, 9000], [40000, 20000], [15000, 5000]]) {
+      const r = maxLossRange(F, v)
+      expect(v).toBeGreaterThanOrEqual(r.min)
+      expect(v).toBeLessThanOrEqual(r.max)
+    }
+  })
   it('crash cost = 50% × target × invested; equals the loss limit when that limit binds', () => {
     expect(crashCost(1.5, 10000)).toBe(7500)
     const mads = targetEEE(PERSONAS.mads)

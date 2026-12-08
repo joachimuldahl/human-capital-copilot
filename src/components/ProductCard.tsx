@@ -7,9 +7,11 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <div className={`${card} flex flex-col gap-2.5 p-4`}>
       <p className="font-medium text-ink">{product.name}</p>
-      <p className="text-[13px] text-ink-2">
-        {product.ticker ?? 'Ticker to verify'} · {product.ter === null ? 'TER: see factsheet' : `TER ${formatFee(product.ter)}`}
-      </p>
+      {product.ticker && (
+        <p className="text-[13px] text-ink-2">
+          {product.ticker} · {product.ter === null ? 'TER: see factsheet' : `TER ${formatFee(product.ter)}`}
+        </p>
+      )}
       <div className="flex flex-wrap gap-1.5">
         <Badge tone="neutral">Example, not advice</Badge>
         {product.illustrative && <IllustrativeBadge />}

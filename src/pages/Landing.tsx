@@ -103,11 +103,12 @@ function ExampleCard() {
           <span className="text-help text-ink-2">the risk of the global stock market</span>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {/* Tiles wrap to a second row when the card is narrow (e.g. 1024px two-column layout, kr amounts), and the number scales with the tile. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2 sm:gap-3">
         {tiles.map(([label, value, color]) => (
-          <div key={label} className="min-w-0 rounded-[14px] bg-surface-2 p-3 sm:p-3.5">
+          <div key={label} className="@container min-w-0 rounded-[14px] bg-surface-2 p-3 sm:p-3.5">
             <div className="text-xs text-muted">{label}</div>
-            <div className={`mt-1 font-display text-base font-semibold sm:text-xl ${color ?? 'text-ink'}`}>{value}</div>
+            <div className={`mt-1 font-display text-[clamp(14px,15cqi,20px)] font-semibold tabular-nums [overflow-wrap:anywhere] ${color ?? 'text-ink'}`}>{value}</div>
           </div>
         ))}
       </div>

@@ -85,8 +85,8 @@ export default function Results() {
   const name = isPersona ? PERSONAS[active].name : null
   const loan = loanAmount(t.finalEEE, F)
   const atCap = t.binding !== 'model' && t.binding !== 'floor'
-  // Slider: 0 to the largest loss possible at the 1.5× cap (0.75 · F), at least 500 in the chosen currency.
-  const lossRange = maxLossRange(F)
+  // Slider: 0 to max(0.75 · F, the stored loss limit, 500 in the chosen currency), from the saved profile so dragging never moves the end.
+  const lossRange = maxLossRange(F, saved.maxLossMoney)
 
   return (
     <div className={`${pageWrap} flex flex-col gap-6 pt-8 pb-20 sm:pt-12`}>

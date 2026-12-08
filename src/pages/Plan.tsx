@@ -13,6 +13,8 @@ import { SliderField } from '../components/fields'
 import { focusRing, pageWrap, textLink } from '../components/ui'
 import {
   BAD_YEAR_NOTE,
+  chartScale,
+  clippedNote,
   CASH_WEIGHTS,
   PROJECTION_LABEL,
   SLEEVE_LABEL,
@@ -130,6 +132,7 @@ function PlanBody({ profile: p, holdings, sat, setSat }: PlanBodyProps) {
   // Projections run 5,000 paths: recompute only when their inputs change (keys above).
   const planProj = useMemo(() => projectWealth({ startValue: F, monthlySaving: monthly, weights: alloc, years }), [planKey]) // oxlint-disable-line react-hooks/exhaustive-deps
   const cmpProj = useMemo(() => projectWealth({ startValue: cmpStart, monthlySaving: monthly, weights: cmpWeights, years }), [cmpKey]) // oxlint-disable-line react-hooks/exhaustive-deps
+  const scale = chartScale(planProj, cmpProj, showRange)
   const compareLabel = compareWith === 'cash' ? 'All in cash' : 'Your current mix'
   const callout = projectionCallout({ targetEEE: t.finalEEE, compareEEE: compareWith === 'cash' || !current ? 0 : portfolioEEE(current), plan: planProj, compare: cmpProj, years, compareWith, currency })
   const end = planProj.points[planProj.points.length - 1]
@@ -226,7 +229,8 @@ function PlanBody({ profile: p, holdings, sat, setSat }: PlanBodyProps) {
                         page.
                       </p>
                     )}
-                    <FanChart plan={planProj.points} compare={cmpProj.points} compareLabel={compareLabel} showCompareRange={showRange} summary={projectionCaption(planProj, years, currency)} />
+                    <FanChart plan={planProj.points} compare={cmpProj.points} compareLabel={compareLabel} showCompareRange={showRange} top={scale.top} summary={projectionCaption(planProj, years, currency)} />
+                    {scale.clipped !== null && <p className="-mt-2 text-right text-xs text-muted">{clippedNote(scale.clipped, currency)}</p>}
                     <FanLegend compareLabel={compareLabel} />
                     <div className={`rounded-control border p-4 text-help text-panel ${callout.kind === 'riskier' ? 'border-warn-line bg-warn-bg' : 'border-line bg-surface-2'}`}>
                       <p>{callout.text}</p>
@@ -263,7 +267,10 @@ function PlanBody({ profile: p, holdings, sat, setSat }: PlanBodyProps) {
                       </p>
                     )}
                     <p className="text-help text-ink-2">{BAD_YEAR_NOTE}</p>
-                    <p className="text-[13px] text-muted">The bad year is our 2008-style crash test (stocks −50%, Bitcoin −75%, bonds +3%, gold +5%). Good and typical years are the 1-in-10 good case and the likely case of the same return model as the growth chart.</p>
+                    <p className="text-[13px] text-muted">
+                      Good, typical and 1-in-10 bad years come from the same return model as the growth chart (one year ahead, without savings). The rare crash is our 2008-style stress test (stocks −50%, Bitcoin
+                      −75%, bonds +3%, gold +5%): less likely than 1 in 10, and the basis of your loss limit.
+                    </p>
                   </div>
                 ),
               },
@@ -474,29 +481,47 @@ function SummaryTile({ label, value, note, accent, small }: { label: string; val
   )
 }
 
-function YearTiles({ r, limit, small }: { r: ReturnType<typeof oneYearRange>; limit: number; small?: boolean }) {
+function YearTile({ title, o, note, tone, num, limit }: { title: string; o: { money: number; pct: number }; note: string; tone: 'gain' | 'neutral' | 'loss'; num: string; limit?: number }) {
   const { money } = useCurrency()
-  const ok = stressWithinLimit(r.bad, limit)
   const signed = (x: number) => (x >= 0 ? `+${money(x)}` : money(x))
   const pct = (x: number) => `${x >= 0 ? '+' : '−'}${formatPct(Math.abs(x))}`
-  const num = small ? 'text-xl' : 'text-card-num'
+  // Losses are amber; red only when a loss is above the user's own limit (section 19.3).
+  const over = o.money < 0 && limit !== undefined && !stressWithinLimit(o, limit)
+  const box = over ? 'border-alert-line bg-alert-bg' : tone === 'loss' && o.money < 0 ? 'border-warn-line bg-warn-bg' : 'border-line bg-surface-2'
+  const color = over ? 'text-alert' : o.money < 0 ? 'text-warn' : tone === 'gain' ? 'text-lime' : 'text-ink'
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <div className="rounded-control border border-line bg-surface-2 p-4">
-        <p className="text-[13px] text-ink-2">Good year</p>
-        <p className={`font-display font-semibold tabular-nums text-lime ${num}`}>{signed(r.good.money)}</p>
-        <p className="text-xs text-muted">{pct(r.good.pct)} · 1 in 10 good case</p>
+    <div className={`rounded-control border p-4 ${box}`}>
+      <p className="text-[13px] text-ink-2">{title}</p>
+      <p className={`font-display font-semibold tabular-nums ${color} ${num}`}>{signed(o.money)}</p>
+      <p className="text-xs text-muted">
+        {pct(o.pct)} · {note}
+      </p>
+    </div>
+  )
+}
+
+/** One year ahead: good, typical and 1-in-10 bad year in one row; the rare 2008-style crash with the limit check in its own row. */
+function YearTiles({ r, limit, small }: { r: ReturnType<typeof oneYearRange>; limit: number; small?: boolean }) {
+  const { money } = useCurrency()
+  const ok = stressWithinLimit(r.crash, limit)
+  const num = small ? 'text-xl' : 'text-card-num'
+  const pct = (x: number) => `${x >= 0 ? '+' : '−'}${formatPct(Math.abs(x))}`
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <YearTile title="Good year" o={r.good} note="1 in 10 good case" tone="gain" num={num} />
+        <YearTile title="Typical year" o={r.typical} note="likely" tone="neutral" num={num} />
+        <YearTile title="1 in 10 bad year" o={r.bad} note="1 in 10 bad case" tone="loss" num={num} limit={limit} />
       </div>
-      <div className="rounded-control border border-line bg-surface-2 p-4">
-        <p className="text-[13px] text-ink-2">Typical year</p>
-        <p className={`font-display font-semibold tabular-nums text-ink ${num}`}>{signed(r.typical.money)}</p>
-        <p className="text-xs text-muted">{pct(r.typical.pct)} · likely</p>
-      </div>
-      <div className={`rounded-control border p-4 ${ok ? 'border-warn-line bg-warn-bg' : 'border-alert-line bg-alert-bg'}`}>
-        <p className="text-[13px] text-ink-2">Bad year, like 2008</p>
-        <p className={`font-display font-semibold tabular-nums ${ok ? 'text-warn' : 'text-alert'} ${num}`}>{signed(r.bad.money)}</p>
-        <p className="text-xs text-muted">{pct(r.bad.pct)}</p>
-        <p className={`mt-1 text-xs font-medium ${ok ? 'text-panel' : 'text-alert'}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-control border p-4 ${ok ? 'border-warn-line bg-warn-bg' : 'border-alert-line bg-alert-bg'}`}>
+        <div>
+          <p className="text-[13px] text-ink-2">Rare crash, like 2008</p>
+          <p className="flex items-baseline gap-2">
+            <span className={`font-display font-semibold tabular-nums ${ok ? 'text-warn' : 'text-alert'} ${num}`}>{r.crash.money >= 0 ? `+${money(r.crash.money)}` : money(r.crash.money)}</span>
+            <span className="text-xs text-muted">{pct(r.crash.pct)}</span>
+          </p>
+        </div>
+        <p className={`text-[13px] font-medium ${ok ? 'text-panel' : 'text-alert'}`}>
           {ok ? 'Within' : 'Above'} your limit of {money(limit)} {ok ? '✔' : '✘'}
         </p>
       </div>

@@ -69,6 +69,17 @@ export const QUESTION_KEYS: Record<number, keyof Profile> = {
   16: 'knowledgeCheckPassed',
 }
 
+/** Questions that must be answered before the side panel shows a number: Q3 invested today, Q4 share invested, Q5 income now. */
+export const ESTIMATE_KEYS: (keyof Profile)[] = ['investableAssets', 'savingsRate', 'incomeNow']
+
+/** True once Q3–Q5 are answered; before that the panel shows "—" instead of a number built from defaults. */
+export function estimateReady(answers: Partial<Profile>): boolean {
+  return ESTIMATE_KEYS.every((k) => answers[k] !== undefined)
+}
+
+/** Shown in the side panel until estimateReady. */
+export const ESTIMATE_WAITING = 'Answer a few questions to see your estimate'
+
 /** Number of onboarding questions that still use a default (drives the "Preliminary" chip). */
 export function unansweredCount(answers: Partial<Profile>): number {
   return Object.values(QUESTION_KEYS).filter((k) => answers[k] === undefined).length

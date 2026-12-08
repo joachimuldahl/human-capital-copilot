@@ -118,3 +118,9 @@
 - Engine: `projection.ts` (expected real return and volatility of a mix, 5,000 seeded log-normal paths with p10/p50/p90, odds of ending below money paid in, one-year good/typical/bad range where "bad" is the existing crash test) and `planView.ts` (summary sentence, adaptive callout, odds, captions, numbered checklist, own-vs-plan bars). New projection assumptions; section 9 values unchanged.
 - Plan page: summary hero → growth fan chart (5/10/20/30 years or until retirement, vs current mix or all in cash) → good/bad-year tab (amber; red only above the user's limit) → what you'd own → products → how to get there → Advanced (borrowing, satellites).
 - Method page: new "Projections" section with formulas, returns table and limitations. Description: honest-range paragraph, Plan and Method screenshots retaken, PDF regenerated (13 pages).
+
+## 2026-12-08 · Final polish from the live-site review (spec 19.6)
+- No "Ticker to verify": unverified products show the name and the illustrative label; the cash account has no ticker line. Landing example tiles wrap and scale, so nothing is cut off at any width or currency.
+- Results what-if: the loss slider runs to max(0.75 × invested, the stored value, 500). Onboarding side panel shows "—" and "Answer a few questions to see your estimate" until Q3–Q5 are answered.
+- Plan: good, typical and 1-in-10 bad year (same return model) in one row and "Rare crash, like 2008" with the limit check in its own row; growth chart shades the middle half strongly and 8 in 10 lightly, scales to the plan's p75 with round ticks and a "↑" note when the 1-in-10 good case runs off the top.
+- All 11 screenshots retaken; description PDF regenerated; Lighthouse accessibility 100 on the changed pages.

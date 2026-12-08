@@ -85,6 +85,9 @@ describe('Results presets (Phase 3 acceptance)', () => {
   })
 })
 
+/** Q3–Q5 at their default values: the side panel shows a number only after these are answered. */
+const Q3_5 = { investableAssets: 10000, savingsRate: 0.1, incomeNow: 40000 }
+
 describe('Onboarding', () => {
   it('starts with the currency question ("Before we start") in step 1', async () => {
     const t = await renderPage('Onboarding')
@@ -96,8 +99,21 @@ describe('Onboarding', () => {
     expect(t).not.toContain('QUESTION')
   })
 
-  it('question 1 with an estimate that ignores the unanswered step-4 limits', async () => {
+  it('question 1: no number from defaults until Q3–Q5 are answered', async () => {
     const t = await renderPage('Onboarding', { active: 'mine', answers: {} }, {}, '/onboarding?q=1')
+    expect(t).toContain('Your risk capacity')
+    expect(t).toContain('Answer a few questions to see your estimate')
+    const panel = t.slice(t.indexOf('Your risk capacity'))
+    expect(panel).toContain('—')
+    expect(panel).not.toMatch(/\d\.\d\d×/)
+    expect(t).not.toContain('Estimate from your answers so far.')
+    expect(t).not.toContain('Preliminary')
+    const u = await renderPage('Onboarding', { active: 'mine', answers: { investableAssets: 10000, savingsRate: 0.1 } }, {}, '/onboarding?q=5')
+    expect(u).toContain('Answer a few questions to see your estimate')
+  })
+
+  it('after Q3–Q5: an estimate that ignores the unanswered step-4 limits', async () => {
+    const t = await renderPage('Onboarding', { active: 'mine', answers: { ...Q3_5 } }, {}, '/onboarding?q=1')
     expect(t).toContain('Step 1 of 4')
     expect(t).toContain('About you')
     expect(t).toContain('How old are you?')
@@ -116,20 +132,20 @@ describe('Onboarding', () => {
   })
 
   it('after Q14 the loss limit applies; while borrowing could matter it stays an estimate until Q16', async () => {
-    const t = await renderPage('Onboarding', { active: 'mine', answers: { maxLossMoney: 4000 } })
+    const t = await renderPage('Onboarding', { active: 'mine', answers: { ...Q3_5, maxLossMoney: 4000 } })
     expect(t).toContain('0.80×')
     expect(t).toContain('Limited by the most you said you could lose in a bad year (€4,000).')
     // 0.80× without borrowing: Q16 is skipped, so the borrowing rule no longer makes it an estimate.
     expect(t).not.toContain('Estimate from your answers so far.')
-    const u = await renderPage('Onboarding', { active: 'mine', answers: { maxLossMoney: 8000 } })
+    const u = await renderPage('Onboarding', { active: 'mine', answers: { ...Q3_5, maxLossMoney: 8000 } })
     expect(u).toContain('Estimate from your answers so far.') // 1.50× without borrowing: Q16 still to come
   })
 
   it('after Q14 and Q16: Preliminary (other defaults), no estimate note', async () => {
-    const t = await renderPage('Onboarding', { active: 'mine', answers: { maxLossMoney: 4000, knowledgeCheckPassed: false } })
+    const t = await renderPage('Onboarding', { active: 'mine', answers: { ...Q3_5, maxLossMoney: 4000, knowledgeCheckPassed: false } })
     expect(t).toContain('0.80×')
     expect(t).toContain('Preliminary')
-    expect(t).toContain("Based on defaults for 14 questions you haven't answered yet.")
+    expect(t).toContain("Based on defaults for 11 questions you haven't answered yet.")
     expect(t).not.toContain('Estimate from your answers so far.')
   })
 
@@ -220,7 +236,7 @@ describe('Currency (BUILD_SPEC 18)', () => {
   })
 
   it('side panel: with nothing invested, future savings read "≈ 100% of wealth"', async () => {
-    const t = await renderPage('Onboarding', { active: 'mine', answers: { investableAssets: 0 } }, {}, '/onboarding?q=3')
+    const t = await renderPage('Onboarding', { active: 'mine', answers: { investableAssets: 0, savingsRate: 0.1, incomeNow: 40000 } }, {}, '/onboarding?q=3')
     expect(t).toContain('≈ 100% of wealth')
     expect(t).not.toContain('100.0% of wealth')
   })
@@ -235,12 +251,12 @@ describe('Currency (BUILD_SPEC 18)', () => {
 })
 
 describe('Results wording for extreme inputs', () => {
-  it('€7 invested, max loss €6,500: no huge multiples, loss limit in money, slider 0–€500 with crash cost', async () => {
+  it('€7 invested, max loss €6,500: no huge multiples, loss limit in money, slider 0–€6,500 (includes the stored value) with crash cost', async () => {
     const t = await renderPage('Results', { active: 'mine', answers: { investableAssets: 7, maxLossMoney: 6500 } })
     expect(t).not.toMatch(/\d{3,}\.\d{2}×/)
     expect(t).toContain('Max loss in a bad year €6,500 · not limiting')
     expect(t).toContain('Model result before limits: far above the 1.5× cap')
-    expect(t).toContain('€0 €500')
+    expect(t).toContain('Max loss in a bad year €6,500 €0 €6,500')
     expect(t).toContain('A 50% crash would cost you about €4 at your current target.')
   })
   it('Sofie: the 15.78× model value is described, not shown', async () => {
@@ -339,6 +355,7 @@ describe('Method page', () => {
     expect(t).toMatch(/Stocks \(global\) 7\.5% 5\.5%/)
     expect(t).toMatch(/Cash 3\.0% 1\.0%/)
     expect(t).toContain('5,000 seeded paths')
+    expect(t).toContain('the good, typical and 1-in-10 bad years use the same model')
     const { REFERENCES } = await import('../content/references')
     expect(REFERENCES).toHaveLength(13)
     for (const r of REFERENCES) expect(t).toContain(r.split('.')[0])
@@ -416,7 +433,7 @@ describe('Plan (Phase 5 acceptance)', () => {
   ] as const)('%s: target allocation and bad-year tile = crash test at target', async (id, weights, loss, pct) => {
     const t = await renderPage('Plan', { active: id, answers: {} })
     for (const w of weights) expect(t).toContain(w)
-    expect(t).toContain(`Bad year, like 2008 −${loss} −${pct}`)
+    expect(t).toContain(`Rare crash, like 2008 −${loss} −${pct}`)
     expect(t).not.toContain('Crash test')
     expect(t).toContain('Example, not advice')
     expect(t).toContain('Changes to make at your own broker')
@@ -471,11 +488,16 @@ describe('Plan (Phase 5 acceptance)', () => {
     expect(jonas).toMatch(/in the 1-in-10 bad case you'd end with €[\d,]+, below the €55,000 you put in/)
   })
 
-  it('no red unless a loss exceeds the limit: Mads none, Jonas only on his current bad year', async () => {
+  it('no red unless a loss exceeds the limit: Mads none; Jonas only on his current portfolio (1-in-10 bad year −€5,569 and crash −€9,000 vs €5,000)', async () => {
     const mads = await renderPage('Plan', { active: 'mads', answers: {} }, {}, '/', true)
     expect(mads).not.toMatch(/text-alert|bg-alert/)
     const jonas = await renderPage('Plan', { active: 'jonas', answers: {} }, {}, '/', true)
-    expect((jonas.match(/border-alert-line bg-alert-bg/g) ?? []).length).toBe(1)
+    const [withPlan, today] = jonas.split('Your portfolio today')
+    expect(withPlan).not.toMatch(/bg-alert/)
+    expect((today.match(/border-alert-line bg-alert-bg/g) ?? []).length).toBe(2)
+    const t = await renderPage('Plan', { active: 'jonas', answers: {} })
+    expect(t).toContain('1 in 10 bad year −€5,569')
+    expect(t).toContain('Rare crash, like 2008 −€9,000 −60.0% Above your limit of €5,000 ✘')
   })
 
   it('empty state without answers', async () => {

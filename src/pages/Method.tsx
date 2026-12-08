@@ -244,8 +244,10 @@ export default function Method() {
             <br />W(t+1) = W(t) · exp(m + s · Z) + 12 · monthly saving, Z ~ N(0, 1)
           </Formula>
           <p>
-            <strong className="text-ink">What we show.</strong> “Likely” is the median path, the “1 in 10 bad case” the 10th percentile and the “1 in 10 good case” the 90th. We also show the chance
-            of ending below the money you put in. The one-year “bad year” is the 2008-style crash test (section 4), so it matches the loss limit exactly.
+            <strong className="text-ink">What we show.</strong> “Likely” is the median path, the “1 in 10 bad case” the 10th percentile and the “1 in 10 good case” the 90th. The chart
+            shades the middle half of paths (25th–75th percentile) strongly and 8 in 10 (10th–90th) lightly; its scale stops just above the plan’s 75th percentile so the likely lines stay
+            readable, and a note gives the 1 in 10 good case when it runs off the top. We also show the chance of ending below the money you put in. One year ahead, the good, typical and
+            1-in-10 bad years use the same model (exp(m + z · s) − 1 with z = +1.28, 0, −1.28); the rare crash is the 2008-style stress test (section 4), so it matches the loss limit exactly.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

@@ -35,11 +35,12 @@ export function crashCost(eee: number, F: number): number {
 }
 
 /**
- * Range for the "max loss in a bad year" what-if slider: 0 to the largest loss possible at the policy cap,
- * equityShock · policyCap · F (= 0.75 · F), but at least `minMax` (500 in the chosen currency).
+ * Range for the "max loss in a bad year" what-if slider: 0 to
+ * max(equityShock · policyCap · F (= 0.75 · F), the stored value, `minMax` (500 in the chosen currency)),
+ * so the stored value is never outside the slider.
  */
-export function maxLossRange(F: number, minMax = 500): { min: number; max: number } {
-  return { min: 0, max: Math.max(equityShock * policyCap * Math.max(F, 0), minMax) }
+export function maxLossRange(F: number, current = 0, minMax = 500): { min: number; max: number } {
+  return { min: 0, max: Math.max(equityShock * policyCap * Math.max(F, 0), Number.isFinite(current) ? current : 0, minMax) }
 }
 
 /**

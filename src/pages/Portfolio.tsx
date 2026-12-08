@@ -37,6 +37,7 @@ import {
   holdingShares,
   type Account,
   type Holding,
+  type Product,
   type Profile,
 } from '../engine'
 import { DEMO_PORTFOLIOS } from '../data/demoPortfolios'
@@ -48,6 +49,8 @@ import { useActiveProfile, useCurrency } from '../store/hooks'
 import { selectPortfolio, usePortfolioStore, type PortfolioSource } from '../store/portfolioStore'
 import { useProfileStore } from '../store/profileStore'
 
+/** Second line under a holding: ticker and factsheet date, or "illustrative"; nothing for the cash account. */
+const holdingNote = (p: Product) => [p.ticker, p.source ? `factsheet ${formatSourceDate(p.source.asOf)}` : isIllustrative(p.id) ? 'illustrative' : null].filter(Boolean).join(' · ')
 const productLabel = (id: string) => PRODUCTS[id]?.ticker ?? PRODUCTS[id]?.name ?? id
 
 export default function Portfolio() {
@@ -173,10 +176,7 @@ function Analysis({ holdings, accounts, profile, isPersona }: AnalysisProps) {
                         <tr key={h.id} className="border-b border-line last:border-0">
                           <td className="py-2 pr-2">
                             <span className="block text-ink">{p.name}</span>
-                            <span className="block text-xs text-muted">
-                              {p.ticker ?? 'Ticker to verify'}
-                              {p.source ? ` · factsheet ${formatSourceDate(p.source.asOf)}` : isIllustrative(p.id) ? ' · illustrative' : ''}
-                            </span>
+                            {holdingNote(p) && <span className="block text-xs text-muted">{holdingNote(p)}</span>}
                           </td>
                           <td className="py-2 text-right tabular-nums">{money(h.valueEUR)}</td>
                           <td className="w-16 py-2 text-right tabular-nums text-ink-2">{formatPct(shares[h.id])}</td>

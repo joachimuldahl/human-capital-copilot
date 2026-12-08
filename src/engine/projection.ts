@@ -82,9 +82,13 @@ export interface ProjectionPoint {
   year: number
   /** 1-in-10 bad case. */
   p10: number
+  /** Lower edge of the middle half of paths. */
+  p25: number
   /** Likely value (median). */
   p50: number
   /** 1-in-10 good case. */
+  /** Upper edge of the middle half of paths. */
+  p75: number
   p90: number
   /** startValue + savings so far. */
   paidIn: number
@@ -115,7 +119,7 @@ export interface ProjectionInput {
  * Simulated wealth paths in today's money.
  * Each year: W ← W·exp(m + s·Z) + 12·monthlySaving, Z ~ N(0,1) (seeded mulberry32 + Box–Muller).
  * With sigma = 0 this is exact compounding: W ← W·(1+mu) + 12·monthlySaving.
- * Returns p10/p50/p90 and paid-in per year 0…years, plus the odds at the horizon.
+ * Returns p10/p25/p50/p75/p90 and paid-in per year 0…years, plus the odds at the horizon.
  */
 export function projectWealth({ startValue, monthlySaving, weights, years, paths = projectionPaths, seed = projectionSeed }: ProjectionInput): Projection {
   const n = Math.max(0, Math.round(years))
@@ -132,7 +136,7 @@ export function projectWealth({ startValue, monthlySaving, weights, years, paths
     let w = startValue
     for (let y = 0; y <= n; y++) {
       if (y > 0) w = w * (1 + mu) + yearly
-      points.push({ year: y, p10: w, p50: w, p90: w, paidIn: paidInAt(y) })
+      points.push({ year: y, p10: w, p25: w, p50: w, p75: w, p90: w, paidIn: paidInAt(y) })
     }
     const end = points[n].p50
     return { points, probBelowPaidIn: end < paidInAt(n) ? 1 : 0, probBeatsCash: end > cashValue + 1e-9 ? 1 : 0, cashValue, mu, sigma }
@@ -141,12 +145,12 @@ export function projectWealth({ startValue, monthlySaving, weights, years, paths
   const z = normals(mulberry32(seed))
   const wealth = new Float64Array(paths).fill(startValue)
   const sorted = new Float64Array(paths)
-  const points: ProjectionPoint[] = [{ year: 0, p10: startValue, p50: startValue, p90: startValue, paidIn: startValue }]
+  const points: ProjectionPoint[] = [{ year: 0, p10: startValue, p25: startValue, p50: startValue, p75: startValue, p90: startValue, paidIn: startValue }]
   for (let y = 1; y <= n; y++) {
     for (let i = 0; i < paths; i++) wealth[i] = wealth[i] * Math.exp(m + s * z()) + yearly
     sorted.set(wealth)
     sorted.sort()
-    points.push({ year: y, p10: quantile(sorted, 0.1), p50: quantile(sorted, 0.5), p90: quantile(sorted, 0.9), paidIn: paidInAt(y) })
+    points.push({ year: y, p10: quantile(sorted, 0.1), p25: quantile(sorted, 0.25), p50: quantile(sorted, 0.5), p75: quantile(sorted, 0.75), p90: quantile(sorted, 0.9), paidIn: paidInAt(y) })
   }
   let below = 0
   let beats = 0
@@ -167,17 +171,16 @@ const Z90 = 1.2815515655446004
 
 /**
  * One year ahead without savings, in today's money.
- * good = p90 and typical = p50 of the log-normal yearly return (startValue·(exp(m + z·s) − 1));
- * bad = the 2008-style stress test, stressLoss(weights, startValue), so it matches the crash test exactly.
+ * good = p90, typical = p50 and bad = p10 of the log-normal yearly return: startValue·(exp(m + z·s) − 1),
+ * z = +1.2816, 0, −1.2816 (the same return model as the growth chart);
+ * crash = the rare 2008-style stress test, stressLoss(weights, startValue), so it matches the crash test exactly.
  */
-export function oneYearRange(weights: ProjectionWeights, startValue: number): { good: YearOutcome; typical: YearOutcome; bad: StressResult } {
+export function oneYearRange(weights: ProjectionWeights, startValue: number): { good: YearOutcome; typical: YearOutcome; bad: YearOutcome; crash: StressResult } {
   const { mu, sigma } = portfolioParams(weights)
   const { m, s } = logParams(mu, sigma)
-  const goodPct = Math.exp(m + Z90 * s) - 1
-  const typicalPct = Math.exp(m) - 1
-  return {
-    good: { pct: goodPct, money: goodPct * startValue },
-    typical: { pct: typicalPct, money: typicalPct * startValue },
-    bad: stressLoss(weights, startValue),
+  const at = (z: number): YearOutcome => {
+    const pct = Math.exp(m + z * s) - 1
+    return { pct, money: pct * startValue }
   }
+  return { good: at(Z90), typical: at(0), bad: at(-Z90), crash: stressLoss(weights, startValue) }
 }

@@ -241,3 +241,18 @@ Prompts typed before the hook existed, recovered from this project's Claude Code
 ### 2026-11-28 18:03:21 +02:00 · session 62aeb5a5
 > Read docs/plan-page-redesign.md and implement it: the new engine functions with their tests, then the Plan page redesign, the Method page section and the description paragraph. Add the file to BUILD_SPEC as section 19 (v1.5). Engine section 9 values must not change. Check it at 375px and 1280px, retake the Plan screenshots, then commit and push. Show me Mads's and Jonas's 10-year numbers (plan vs current mix) when done.
 
+### 2026-12-08 10:30:42 +02:00 · session 62aeb5a5
+>
+>
+> <pasted_content id="e732">
+> Final polish from a live-site review:
+> 1. Remove "Ticker to verify" everywhere in the UI. For unverified products show only the name plus the "illustrative" label; the cash account shows no ticker line at all.
+> 2. Results what-if: the max-loss slider's upper end must be max(0.75 × invested, the current value, 500), so the stored value is never outside the range.
+> 3. Landing example card: the tile values must not be cut off between 768 and 1024px (wrap or shrink the number).
+> 4. Onboarding side panel: until at least Q3–Q5 are answered, show "—" with "Answer a few questions to see your estimate" instead of a number from defaults.
+> 5. Good/bad-year tab: add a "1 in 10 bad year" tile (p10 of the same return model) next to the good and typical years, and relabel the crash as "Rare crash, like 2008" in its own row. Keep the limit check on the crash.
+> 6. Growth chart: shade the p25–p75 range strongly and p10–p90 lightly, and scale the y-axis to the plan's p75 (with p90 allowed to clip with a small "↑" note), so the likely lines are readable. Update the "What this means" text if needed.
+> Add tests where it's engine logic (p10 one-year, slider range). Check at 375, 800 and 1280px, retake affected screenshots, then commit and push.
+> </pasted_content id="e732">
+>
+

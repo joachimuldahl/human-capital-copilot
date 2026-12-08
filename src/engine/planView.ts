@@ -81,10 +81,48 @@ export function oddsSentence(plan: Projection, compare: Projection, years: numbe
   return `Chance of ending below what you put in: ${pct0(plan.probBelowPaidIn)} after ${yearsText(years)} (plan) vs ${pct0(compare.probBelowPaidIn)} (${label}).`
 }
 
-/** "What this means" caption for the fan chart. */
+/** "What this means" caption for the fan chart: likely value, the middle half (dark band) and 8 in 10 (light band). */
 export function projectionCaption(plan: Projection, years: number, currency: Currency = 'EUR'): string {
   const P = plan.points[plan.points.length - 1]
-  return `If you follow the plan for ${yearsText(years)}, ${money(P.p50, currency)} is the likely outcome; 8 in 10 simulated paths end between ${money(P.p10, currency)} and ${money(P.p90, currency)}. You put in ${money(P.paidIn, currency)}.`
+  return `If you follow the plan for ${yearsText(years)}, ${money(P.p50, currency)} is the likely outcome. Half of the simulated paths end between ${money(P.p25, currency)} and ${money(P.p75, currency)} (dark band), and 8 in 10 between ${money(P.p10, currency)} and ${money(P.p90, currency)} (light band). You put in ${money(P.paidIn, currency)}.`
+}
+
+/** Headroom above the highest line the chart must show. */
+const CHART_HEADROOM = 1.08
+
+/**
+ * Y-axis top for the fan chart, so the likely lines stay readable: the highest of the plan's p75, the comparison's
+ * likely value (and p75 when its range is shown) and the money paid in, plus 8% headroom. The plan's p90
+ * (and a wide comparison p90) may run above it; `clipped` then carries the value for a small "↑" note.
+ */
+export function chartScale(plan: Projection, compare: Projection, showCompareRange = false): { top: number; clipped: number | null } {
+  let need = 0
+  plan.points.forEach((p, i) => {
+    const c = compare.points[i]
+    need = Math.max(need, p.p75, p.paidIn, c.p50, showCompareRange ? c.p75 : 0)
+  })
+  const top = need * CHART_HEADROOM
+  const P = plan.points[plan.points.length - 1]
+  return { top, clipped: P.p90 > top ? P.p90 : null }
+}
+
+/**
+ * Round y-axis ticks from 0 up to `top` (about 4 steps of 1, 2, 2.5 or 5 × 10ⁿ), so the axis never shows an odd
+ * value like "€197.7K"; the chart itself still runs to `top`.
+ */
+export function niceTicks(top: number, target = 4): number[] {
+  if (!(top > 0)) return [0]
+  const raw = top / target
+  const mag = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => s >= raw) ?? 10 * mag
+  const ticks: number[] = []
+  for (let v = 0; v <= top + 1e-9; v += step) ticks.push(Math.round(v * 1e6) / 1e6)
+  return ticks
+}
+
+/** "↑ 1 in 10 good case: €X (above the chart)." */
+export function clippedNote(value: number, currency: Currency = 'EUR'): string {
+  return `↑ The 1 in 10 good case runs above the chart, to ${money(value, currency)}.`
 }
 /** "What this means" caption for the one-year tiles. */
 export const BAD_YEAR_NOTE = 'Bad years happen. What matters is that the loss stays within what you said you could handle, and that you keep investing through it.'

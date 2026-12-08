@@ -19,6 +19,8 @@ import {
   explainGrowthCap,
   niceAmount,
   panelExplanation,
+  estimateReady,
+  ESTIMATE_WAITING,
   unansweredCount,
   type QuestionNo,
   formatPct,
@@ -350,7 +352,14 @@ export default function Onboarding() {
           <p className="text-[13px] text-muted">You can change any answer later.</p>
         </section>
 
-        <SummaryPanel value={target.finalEEE} estimate={estimate} unanswered={unanswered} lines={explanation} drivers={panelDrivers(driverLines(target, p.investableAssets, currency), target, answers, estimate)} />
+        <SummaryPanel
+          value={target.finalEEE}
+          ready={estimateReady(answers)}
+          estimate={estimate}
+          unanswered={unanswered}
+          lines={explanation}
+          drivers={panelDrivers(driverLines(target, p.investableAssets, currency), target, answers, estimate)}
+        />
       </div>
     </>
   )
@@ -416,6 +425,8 @@ function StatusChip({ estimate }: { estimate: boolean }) {
 
 interface PanelProps {
   value: number
+  /** False until Q3–Q5 are answered: show "—" and a prompt instead of a number built from defaults. */
+  ready: boolean
   estimate: boolean
   unanswered: number
   /** Explanation sentences, each shown once (engine panelExplanation). */
@@ -425,8 +436,8 @@ interface PanelProps {
 
 /** Desktop: sticky side panel. Phones: a 56px bottom bar that opens the same panel as a sheet. */
 function SummaryPanel(props: PanelProps) {
-  const { value, estimate, unanswered } = props
-  const prelim = estimate || unanswered > 0
+  const { value, ready, estimate, unanswered } = props
+  const prelim = ready && (estimate || unanswered > 0)
   const sheet = useRef<HTMLDialogElement>(null)
   return (
     <>
@@ -443,7 +454,7 @@ function SummaryPanel(props: PanelProps) {
         <span className="flex items-center gap-2.5">
           {prelim && <StatusChip estimate={estimate} />}
           <span className="font-display text-[22px] font-semibold text-ink" aria-live="polite">
-            {formatRatio(value)}
+            {ready ? formatRatio(value) : <span aria-label={ESTIMATE_WAITING}>—</span>}
           </span>
           <ChevronUp size={18} className="text-ink-2" aria-hidden />
           <span className="sr-only">Open details</span>
@@ -468,8 +479,9 @@ function SummaryPanel(props: PanelProps) {
   )
 }
 
-function PanelBody({ value, estimate, unanswered, lines, drivers }: PanelProps) {
-  const prelim = estimate || unanswered > 0
+function PanelBody({ value, ready, estimate, unanswered, lines, drivers }: PanelProps) {
+  const prelim = ready && (estimate || unanswered > 0)
+  const shownDrivers = ready ? drivers : drivers.map((d) => ({ ...d, value: NOT_ANSWERED }))
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex items-center justify-between gap-3">
@@ -477,21 +489,19 @@ function PanelBody({ value, estimate, unanswered, lines, drivers }: PanelProps) 
         {prelim && <StatusChip estimate={estimate} />}
       </div>
       <div className="flex flex-col items-center">
-        <RiskGauge value={value} width={260} />
+        <RiskGauge value={ready ? value : 0} width={260} label={ready ? undefined : 'Risk Capacity gauge: no estimate yet'} />
         <p className="-mt-12 text-display-md text-ink" aria-live="polite">
-          {formatRatio(value)}
+          {ready ? formatRatio(value) : '—'}
         </p>
       </div>
       <div className="space-y-2 text-help text-ink-2">
-        {lines.map((l) => (
-          <p key={l}>{l}</p>
-        ))}
+        {ready ? lines.map((l) => <p key={l}>{l}</p>) : <p>{ESTIMATE_WAITING}.</p>}
       </div>
       <div className="h-px bg-line" />
       <div className="flex flex-col gap-3.5">
         <p className="text-label">What drives this</p>
         <dl className="flex flex-col gap-3.5">
-          {drivers.map((d) => (
+          {shownDrivers.map((d) => (
             <div key={d.label} className="flex items-baseline justify-between gap-3 text-help">
               <dt className="whitespace-nowrap text-ink-2">{d.label}</dt>
               <dd className={`text-right ${d.value === NOT_ANSWERED ? 'text-muted italic' : 'font-medium text-ink'}`}>{d.value}</dd>
